@@ -1,24 +1,23 @@
 import random
 import torch
-from ssj.env import CombatEnv
+from ssj.env_v2 import CombatEnvV2
 
 
 def evaluate(model, num_episodes=100):
     action_counts = {
-        "attack": 0,
-        "blast": 0,
-        "dodge": 0,
-        "block": 0
+        action: 0 for action in CombatEnvV2.ACTIONS
     }
         
-    env = CombatEnv()
+    env = CombatEnvV2()
 
     wins = 0
     losses = 0
     draws = 0
 
     for episode in range(num_episodes):
-        state = env.reset()
+        env.reset()
+        player_action = random.randint(0, 5)
+        state = env.prepare_turn(player_action)
         done = False
         info = {"winner": None}
         
@@ -29,12 +28,14 @@ def evaluate(model, num_episodes=100):
                 logits, _ = model(state_tensor)
                 ai_action = torch.argmax(logits).item()
 
-                action_names = ["attack", "blast", "dodge", "block"]
-                action_counts[action_names[int(ai_action)]] += 1
-
-            player_action = random.randint(0, 3)
+                action_name = CombatEnvV2.ACTIONS[int(ai_action)]
+                action_counts[action_name] += 1
 
             state, reward, done, info = env.step(player_action, ai_action)
+
+            if not done:
+                player_action = random.randint(0, 5)
+                state = env.prepare_turn(player_action)
 
         if info["winner"] == "ai":
             wins += 1

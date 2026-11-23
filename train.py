@@ -1,17 +1,16 @@
 import torch
 
-from ssj.env import CombatEnv
+from ssj.env_v2 import CombatEnvV2
 from ssj.models.actor_critic import ActorCritic
 from ssj.ppo.buffer import RolloutBuffer
-from ssj.ppo.rollout import collect_rollout
+from ssj.ppo.rollout_v2 import collect_rollout
 from ssj.ppo.advantages import compute_gae
 from ssj.ppo.trainer import ppo_update
 from ssj.evaluate import evaluate
 
 def train():
-    env = CombatEnv()
-
-    model = ActorCritic(state_dim=5, action_dim=4)
+    env = CombatEnvV2()
+    model = ActorCritic(state_dim=16, action_dim=6)
     optimizer = torch.optim.Adam(model.parameters(), lr=3e-4)
     buffer = RolloutBuffer()
 
