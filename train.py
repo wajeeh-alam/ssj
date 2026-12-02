@@ -18,8 +18,8 @@ def train():
 
     print("Observation dimension:", len(state))
 
-    num_updates = 5
-    rollout_steps = 256
+    num_updates = 200
+    rollout_steps = 1024
 
     print("Before training evaluation: ", evaluate(model, num_episodes=100))
 
