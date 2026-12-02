@@ -10,9 +10,13 @@ from ssj.evaluate import evaluate
 
 def train():
     env = CombatEnvV2()
-    model = ActorCritic(state_dim=16, action_dim=6)
+    state = env.reset()
+
+    model = ActorCritic(state_dim=len(state), action_dim=len(env.ACTIONS))
     optimizer = torch.optim.Adam(model.parameters(), lr=3e-4)
     buffer = RolloutBuffer()
+
+    print("Observation dimension:", len(state))
 
     num_updates = 5
     rollout_steps = 256

@@ -13,6 +13,8 @@ def evaluate(model, num_episodes=100):
     wins = 0
     losses = 0
     draws = 0
+    invalid_actions = 0
+    total_actions = 0
 
     for episode in range(num_episodes):
         env.reset()
@@ -33,6 +35,11 @@ def evaluate(model, num_episodes=100):
 
             state, reward, done, info = env.step(player_action, ai_action)
 
+            total_actions += 1
+
+            if not info["ai_action_valid"]:
+                invalid_actions += 1
+
             if not done:
                 player_action = random.randint(0, 5)
                 state = env.prepare_turn(player_action)
@@ -52,5 +59,7 @@ def evaluate(model, num_episodes=100):
         "win_rate": wins / num_episodes,
         "loss_rate": losses / num_episodes,
         "draw_rate": draws / num_episodes,
-        "action_counts": action_counts
+        "action_counts": action_counts,
+        "invalid_actions": invalid_actions,
+        "invalid_action_rate": invalid_actions / max(1, total_actions),
     }
