@@ -1,9 +1,10 @@
 import random
 import torch
+from opponents import random_opponent
 from ssj.env_v2 import CombatEnvV2
 
 
-def evaluate(model, num_episodes=100):
+def evaluate(model, num_episodes=100, opponent=random_opponent):
     action_counts = {
         action: 0 for action in CombatEnvV2.ACTIONS
     }
@@ -18,7 +19,7 @@ def evaluate(model, num_episodes=100):
 
     for episode in range(num_episodes):
         env.reset()
-        player_action = random.randint(0, 5)
+        player_action = opponent(env)
         state = env.prepare_turn(player_action)
         done = False
         info = {"winner": None}
@@ -41,7 +42,7 @@ def evaluate(model, num_episodes=100):
                 invalid_actions += 1
 
             if not done:
-                player_action = random.randint(0, 5)
+                player_action = opponent(env)
                 state = env.prepare_turn(player_action)
 
         if info["winner"] == "ai":

@@ -7,6 +7,7 @@ from ssj.ppo.rollout_v2 import collect_rollout
 from ssj.ppo.advantages import compute_gae
 from ssj.ppo.trainer import ppo_update
 from ssj.evaluate import evaluate
+from opponents import random_opponent, smart_random_opponent
 
 def train():
     env = CombatEnvV2()
@@ -34,7 +35,20 @@ def train():
 
         print(f"Update {update + 1}/{num_updates} | Loss: {loss:.4f}")
 
-    print("After training evaluation: ", evaluate(model, num_episodes=100))
+        if (update + 1) % 50 == 0:
+            torch.save(
+                model.state_dict(),
+                f"combat_ppo_{update + 1}.pt"
+            )
+
+    torch.save(model.state_dict(), "combat_ppo.pt")
+    print("Model saved successfully!")
+    
+    print("Random opponent:")
+    print(evaluate(model, num_episodes=100, opponent=random_opponent))
+
+    print("Smart random opponent:")
+    print(evaluate(model, num_episodes=100, opponent=smart_random_opponent))
 
 if __name__ == "__main__":
     train()
